@@ -798,6 +798,41 @@ export default function DashboardPage() {
               <div className="mt-1 text-xs font-bold leading-snug">{simSummary.note}</div>
             </div>
           </div>
+
+          <div className="mt-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 rounded-xl border border-[var(--border)] bg-[var(--accent-soft)]/40 p-3.5 text-[11px] leading-relaxed text-[var(--ink-2)]">
+            <div>
+              <strong className="text-[var(--ink)] block mb-0.5">
+                {isId ? '1. Mode Upgrade vs. Repair' : '1. Upgrade vs. Repair Mode'}
+              </strong>
+              {isId
+                ? 'Bandingkan biaya beli unit baru SCS-0851 ($3,659) vs. perbaikan unit lama SCS-0361 ($1,078).'
+                : 'Compare buying new SCS-0851 units ($3,659) vs. repairing legacy SCS-0361 ($1,078).'}
+            </div>
+            <div>
+              <strong className="text-[var(--ink)] block mb-0.5">
+                {isId ? '2. Skenario & Pilih Mesin' : '2. Scenarios & Machine Picks'}
+              </strong>
+              {isId
+                ? 'Klik 4 skenario cepat di atas atau centang mesin (MC 11–24) secara manual sesuai anggaran.'
+                : 'Use the 4 preset scenarios above or toggle individual machines (MC 11–24) to match budget.'}
+            </div>
+            <div>
+              <strong className="text-[var(--ink)] block mb-0.5">
+                {isId ? '3. Spare Lama Tersedia (+pcs)' : '3. Harvested Spares (+pcs)'}
+              </strong>
+              {isId
+                ? 'Unit SCS-0361 sehat yang dilepas dari mesin ter-upgrade dan dialihkan jadi stok cadangan mesin lain.'
+                : 'Healthy SCS-0361 units freed from upgraded machines to serve as spare buffer for other lines.'}
+            </div>
+            <div>
+              <strong className="text-[var(--ink)] block mb-0.5">
+                {isId ? '4. Dampak Strategis' : '4. Strategic Impact'}
+              </strong>
+              {isId
+                ? 'Menunjukkan penurunan persentase unit obsolete (70.4%) di seluruh plant setelah eksekusi.'
+                : 'Shows the plant-wide obsolete exposure drop (from 70.4%) after executing the selection.'}
+            </div>
+          </div>
         </section>
       </main>
     </div>
