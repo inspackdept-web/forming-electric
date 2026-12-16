@@ -7,15 +7,15 @@ import {
   CheckCircle2,
   Cpu,
   DollarSign,
+  Languages,
   Maximize2,
   Minimize2,
   Moon,
   Printer,
-  Search,
   ShieldAlert,
   Sun,
 } from 'lucide-react';
-import { MACHINES, SPARES, UNIT_COST, formatUsd } from '@/data/daEsoData';
+import { Lang, MACHINES, SPARES, UNIT_COST, formatUsd } from '@/data/daEsoData';
 import { IsMachineBanner } from '@/components/IsMachineBanner';
 import {
   CostComparisonBarChart,
@@ -28,8 +28,8 @@ type LineFilter = 'ALL' | 'DG' | 'TG';
 
 export default function DashboardPage() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const [lang, setLang] = useState<Lang>('en');
   const [lineFilter, setLineFilter] = useState<LineFilter>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
   const [presentation, setPresentation] = useState(false);
 
   // Simulator state
@@ -40,6 +40,7 @@ export default function DashboardPage() {
   );
 
   const isDark = theme === 'dark';
+  const isId = lang === 'id';
 
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
@@ -83,14 +84,8 @@ export default function DashboardPage() {
   };
 
   const filteredMachines = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return MACHINES.filter((m) => {
-      const matchLine = lineFilter === 'ALL' || m.lineType === lineFilter;
-      const matchQuery =
-        !q || m.name.toLowerCase().includes(q) || m.note.toLowerCase().includes(q);
-      return matchLine && matchQuery;
-    });
-  }, [lineFilter, searchQuery]);
+    return MACHINES.filter((m) => lineFilter === 'ALL' || m.lineType === lineFilter);
+  }, [lineFilter]);
 
   const totals = useMemo(() => {
     const totSect = filteredMachines.reduce((s, m) => s + m.sections, 0);
@@ -120,11 +115,15 @@ export default function DashboardPage() {
     if (simPreset === 'ppt1') {
       units = 16;
       cost = 16 * UNIT_COST.old361;
-      note = 'PPT Scenario 1: Keep SCS-0361 (16 spares needed vs 12 bad spares = -4 pcs deficit)';
+      note = isId
+        ? 'Skenario PPT 1: Pertahankan SCS-0361 (butuh 16 spare vs 12 bad spare = defisit -4 pcs)'
+        : 'PPT Scenario 1: Keep SCS-0361 (16 spares needed vs 12 bad spares = -4 pcs deficit)';
     } else if (simPreset === 'ppt2') {
       units = 5;
       cost = 4 * UNIT_COST.old361 + UNIT_COST.new851;
-      note = 'Exact calc: $7,971 (4×$1,078 + 1×$3,659) · PPT ref: $8,007';
+      note = isId
+        ? 'Hitungan persis: $7,971 (4×$1,078 + 1×$3,659) · Ref PPT: $8,007'
+        : 'Exact calc: $7,971 (4×$1,078 + 1×$3,659) · PPT ref: $8,007';
     } else {
       MACHINES.filter((m) => selectedMcIds.has(m.id)).forEach((m) => {
         const u = simMode === 'upgrade' ? m.sections - m.new851 : m.old361 + m.diff + m.kw4_239;
@@ -135,11 +134,15 @@ export default function DashboardPage() {
       const newPct = (((38 - harvested) / 54) * 100).toFixed(1);
       note =
         simMode === 'upgrade'
-          ? `Plant obsolete exposure drops from 70.4% → ${newPct}%`
-          : 'Maintains legacy SCS-0361 on selected machines';
+          ? isId
+            ? `Risiko unit obsolete plant turun dari 70.4% → ${newPct}%`
+            : `Plant obsolete exposure drops from 70.4% → ${newPct}%`
+          : isId
+            ? 'Mempertahankan tipe lama SCS-0361 pada mesin terpilih'
+            : 'Maintains legacy SCS-0361 on selected machines';
     }
     return { units, cost, harvested, note };
-  }, [simPreset, simMode, selectedMcIds]);
+  }, [simPreset, simMode, selectedMcIds, isId]);
 
   const applyPreset = (preset: 'p1' | 'ppt1' | 'ppt2' | 'full') => {
     setSimPreset(preset);
@@ -154,10 +157,10 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] transition-colors duration-200">
-      {/* FULL-WIDTH TOP HEADER */}
+      {/* CLEAN SINGLE-ROW FULL-WIDTH HEADER */}
       {!presentation && (
         <header className="no-print sticky top-0 z-30 border-b border-[var(--border)] bg-[var(--surface)]/90 backdrop-blur-md">
-          <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-3.5 flex items-center justify-between gap-4 flex-wrap">
+          <div className="max-w-[1440px] mx-auto px-5 md:px-8 py-3 flex items-center justify-between gap-3 flex-wrap">
             {/* Brand Lockup with KCI Logo */}
             <div className="flex items-center gap-3.5">
               <div className="rounded-xl bg-white p-1.5 shadow-sm border border-slate-200/80">
@@ -173,19 +176,8 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            {/* Search + Filters + Actions */}
-            <div className="flex items-center gap-2.5 flex-wrap flex-1 justify-end">
-              <div className="relative w-full sm:w-64">
-                <Search className="h-4 w-4 text-[var(--muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search MC 11–24 or finding..."
-                  className="w-full h-9 rounded-xl border border-[var(--border-strong)] bg-[var(--surface-2)] pl-9 pr-3 text-xs font-medium text-[var(--ink)] placeholder:text-[var(--muted)] focus:outline-none focus:border-[var(--accent)]"
-                />
-              </div>
-
+            {/* Line Filter + EN/ID + Icon-only Controls */}
+            <div className="flex items-center gap-2 flex-wrap">
               <div className="inline-flex rounded-xl border border-[var(--border-strong)] bg-[var(--surface-2)] p-1 gap-1">
                 {(['ALL', 'DG', 'TG'] as LineFilter[]).map((f) => (
                   <button
@@ -198,40 +190,63 @@ export default function DashboardPage() {
                         : 'text-[var(--muted)] hover:text-[var(--ink)]'
                     }`}
                   >
-                    {f === 'ALL' ? 'All (6 MC)' : f === 'DG' ? 'Double Gob' : 'Triple Gob'}
+                    {f === 'ALL'
+                      ? isId
+                        ? 'Semua (6 MC)'
+                        : 'All (6 MC)'
+                      : f === 'DG'
+                        ? 'Double Gob'
+                        : 'Triple Gob'}
                   </button>
                 ))}
               </div>
 
+              {/* Language Switcher EN / ID */}
+              <button
+                type="button"
+                onClick={() => setLang((l) => (l === 'en' ? 'id' : 'en'))}
+                title={isId ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
+                className="h-9 px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-extrabold text-[var(--ink)] hover:border-[var(--accent)] inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Languages className="h-3.5 w-3.5 text-[var(--accent)]" />
+                <span>{lang.toUpperCase()}</span>
+              </button>
+
+              {/* Icon-only: Dark/Light */}
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="h-9 px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-bold text-[var(--ink)] hover:border-[var(--accent)] inline-flex items-center gap-1.5 cursor-pointer"
+                aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                title={isDark ? (isId ? 'Mode Terang' : 'Light Mode') : (isId ? 'Mode Gelap' : 'Dark Mode')}
+                className="h-9 w-9 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] grid place-items-center cursor-pointer"
               >
                 {isDark ? (
-                  <Sun className="h-3.5 w-3.5 text-amber-400" />
+                  <Sun className="h-4 w-4 text-amber-400" />
                 ) : (
-                  <Moon className="h-3.5 w-3.5 text-emerald-700" />
+                  <Moon className="h-4 w-4 text-emerald-700" />
                 )}
-                {isDark ? 'Light' : 'Dark'}
               </button>
 
+              {/* Icon-only: Presentation */}
               <button
                 type="button"
                 onClick={togglePresentation}
-                className="h-9 px-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-bold text-[var(--ink)] hover:border-[var(--accent)] inline-flex items-center gap-1.5 cursor-pointer"
+                aria-label="Presentation Mode"
+                title={isId ? 'Mode Presentasi' : 'Presentation Mode'}
+                className="h-9 w-9 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] grid place-items-center cursor-pointer"
               >
-                <Maximize2 className="h-3.5 w-3.5" />
-                Presentation
+                <Maximize2 className="h-4 w-4" />
               </button>
 
+              {/* Icon-only: Export PDF */}
               <button
                 type="button"
                 onClick={() => window.print()}
-                className="h-9 px-4 rounded-xl bg-[var(--accent)] hover:brightness-110 text-white text-xs font-bold inline-flex items-center gap-1.5 shadow-sm cursor-pointer"
+                aria-label="Export PDF"
+                title={isId ? 'Cetak / Export PDF' : 'Print / Export PDF'}
+                className="h-9 w-9 rounded-xl bg-[var(--accent)] hover:brightness-110 text-white grid place-items-center shadow-sm cursor-pointer"
               >
-                <Printer className="h-3.5 w-3.5" />
-                Export PDF
+                <Printer className="h-4 w-4" />
               </button>
             </div>
           </div>
@@ -242,10 +257,10 @@ export default function DashboardPage() {
         <button
           type="button"
           onClick={togglePresentation}
-          className="no-print fixed top-4 right-4 z-50 h-9 px-3.5 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-bold text-[var(--ink)] shadow-lg inline-flex items-center gap-1.5 cursor-pointer"
+          title={isId ? 'Keluar Presentasi' : 'Exit Presentation'}
+          className="no-print fixed top-4 right-4 z-50 h-9 w-9 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] shadow-lg grid place-items-center cursor-pointer"
         >
-          <Minimize2 className="h-3.5 w-3.5" />
-          Exit Presentation
+          <Minimize2 className="h-4 w-4" />
         </button>
       )}
 
@@ -254,42 +269,50 @@ export default function DashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <div className="font-mono text-[10.5px] font-bold uppercase tracking-widest text-[var(--accent)]">
-              KCI Jakarta Plant · Drive Amplifier ESO Initiative
+              {isId
+                ? 'KCI Plant Jakarta · Inisiatif Drive Amplifier ESO'
+                : 'KCI Jakarta Plant · Drive Amplifier ESO Initiative'}
             </div>
             <h1 className="text-2xl md:text-[28px] font-extrabold tracking-tight mt-0.5">
-              Executive Modernization &amp; Risk Analytics
+              {isId
+                ? 'Analisa Modernisasi & Risiko Drive Amplifier'
+                : 'Executive Modernization & Risk Analytics'}
             </h1>
           </div>
           <div className="text-xs text-[var(--muted)] font-medium">
-            325W Drive Amp · SCS-0361 (Obsolete) vs. SCS-0851 (Emhart Production)
+            {isId
+              ? '325W Drive Amp · SCS-0361 (Obsolete) vs. SCS-0851 (Produksi Emhart)'
+              : '325W Drive Amp · SCS-0361 (Obsolete) vs. SCS-0851 (Emhart Production)'}
           </div>
         </div>
 
         {/* Switchable Wide IS Machine Banner */}
-        <IsMachineBanner />
+        <IsMachineBanner lang={lang} />
 
         {/* 4 KPI CARDS */}
         <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           <article className="fe-card-hero p-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-100">
-                Standard Machine Scope
+                {isId ? 'Kapasitas Standar Mesin' : 'Standard Machine Scope'}
               </span>
               <Cpu className="h-4 w-4 text-emerald-200" />
             </div>
             <div className="mt-3 font-mono-num text-3xl font-extrabold">
               {totals.totSect}{' '}
-              <span className="text-sm font-semibold text-emerald-100/85">Sections</span>
+              <span className="text-sm font-semibold text-emerald-100/85">
+                {isId ? 'Section' : 'Sections'}
+              </span>
             </div>
             <div className="mt-2 text-xs text-emerald-100/85">
-              {filteredMachines.length} IS Machines · 325W Drive Amp
+              {filteredMachines.length} {isId ? 'Mesin IS · Drive Amp 325W' : 'IS Machines · 325W Drive Amp'}
             </div>
           </article>
 
           <article className="fe-card p-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                Obsolete Exposure
+                {isId ? 'Eksposur Tipe Obsolete' : 'Obsolete Exposure'}
               </span>
               <AlertTriangle className="h-4 w-4 text-[var(--danger)]" />
             </div>
@@ -299,7 +322,7 @@ export default function DashboardPage() {
                 {totals.totOld} SCS-0361
               </span>
               <span>
-                {totals.newPct}% New ({totals.totNew} pcs)
+                {totals.newPct}% {isId ? 'Baru' : 'New'} ({totals.totNew} pcs)
               </span>
             </div>
           </article>
@@ -307,13 +330,15 @@ export default function DashboardPage() {
           <article className="fe-card p-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                Standard Gap &amp; Buffer
+                {isId ? 'Gap Standar & Buffer' : 'Standard Gap & Buffer'}
               </span>
               <ShieldAlert className="h-4 w-4 text-[var(--warn)]" />
             </div>
             <div className="mt-3 font-mono-num text-3xl font-extrabold">
               {totals.needStd}{' '}
-              <span className="text-sm font-semibold text-[var(--muted)]">DA Needed</span>
+              <span className="text-sm font-semibold text-[var(--muted)]">
+                {isId ? 'DA Dibutuhkan' : 'DA Needed'}
+              </span>
             </div>
             <div className="mt-2 flex items-center gap-2 text-xs text-[var(--muted)]">
               <span className="rounded-full bg-[var(--warn-soft)] px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[var(--warn)]">
@@ -326,7 +351,7 @@ export default function DashboardPage() {
           <article className="fe-card p-5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                Full Migration Target
+                {isId ? 'Target Migrasi Penuh' : 'Full Migration Target'}
               </span>
               <DollarSign className="h-4 w-4 text-[var(--accent)]" />
             </div>
@@ -337,7 +362,9 @@ export default function DashboardPage() {
               <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)]">
                 {totals.needNew} × SCS-0851
               </span>
-              <span>vs {formatUsd(totals.totSect * UNIT_COST.old361)} Repair</span>
+              <span>
+                vs {formatUsd(totals.totSect * UNIT_COST.old361)} {isId ? 'Repair' : 'Repair'}
+              </span>
             </div>
           </article>
         </section>
@@ -348,10 +375,14 @@ export default function DashboardPage() {
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <h2 className="text-base font-extrabold">
-                  100% Fleet Composition ({totals.totSect} Sections)
+                  {isId
+                    ? `Komposisi Fleet 100% (${totals.totSect} Section)`
+                    : `100% Fleet Composition (${totals.totSect} Sections)`}
                 </h2>
                 <p className="text-xs text-[var(--muted)] mt-0.5">
-                  Reconciled breakdown resolving the PPT 77% / 13% slide gap. Hover segments for details.
+                  {isId
+                    ? 'Rincian lengkap 54 section (melengkapi selisih 77% / 13% di slide PPT). Arahkan kursor untuk detail.'
+                    : 'Reconciled breakdown resolving the PPT 77% / 13% slide gap. Hover segments for details.'}
                 </p>
               </div>
               <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 font-mono text-[10px] font-bold text-[var(--accent)]">
@@ -367,13 +398,30 @@ export default function DashboardPage() {
                 tot239={totals.tot239}
                 totDiff={totals.totDiff}
                 isDark={isDark}
+                lang={lang}
               />
               <div className="flex-1 w-full grid gap-2.5">
                 {[
-                  { label: 'SCS-0361 (Obsolete)', val: totals.totOld, color: '#f43f5e' },
-                  { label: 'SCS-0851 (Production)', val: totals.totNew, color: '#10b981' },
-                  { label: 'Diff / Missing Slot', val: totals.totDiff, color: '#f59e0b' },
-                  { label: 'SCS-0239 (4KW Mismatch)', val: totals.tot239, color: '#0ea5e9' },
+                  {
+                    label: 'SCS-0361 (Obsolete)',
+                    val: totals.totOld,
+                    color: '#f43f5e',
+                  },
+                  {
+                    label: isId ? 'SCS-0851 (Produksi Baru)' : 'SCS-0851 (Production)',
+                    val: totals.totNew,
+                    color: '#10b981',
+                  },
+                  {
+                    label: isId ? 'Diff / Slot Kosong' : 'Diff / Missing Slot',
+                    val: totals.totDiff,
+                    color: '#f59e0b',
+                  },
+                  {
+                    label: isId ? 'SCS-0239 (Mismatch 4KW)' : 'SCS-0239 (4KW Mismatch)',
+                    val: totals.tot239,
+                    color: '#0ea5e9',
+                  },
                 ].map((it) => (
                   <div
                     key={it.label}
@@ -399,15 +447,19 @@ export default function DashboardPage() {
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <h2 className="text-base font-extrabold">
-                  Obsolete vs. New Drive Amp by Machine
+                  {isId
+                    ? 'Drive Amp Tipe Lama vs. Baru per Mesin'
+                    : 'Obsolete vs. New Drive Amp by Machine'}
                 </h2>
                 <p className="text-xs text-[var(--muted)] mt-0.5">
-                  MC 21/TG (9 legacy) &amp; MC 12/DG (8 legacy, 100% old) carry the highest risk.
+                  {isId
+                    ? 'MC 21/TG (9 unit lama) & MC 12/DG (8 unit lama, 100% old) memiliki risiko tertinggi.'
+                    : 'MC 21/TG (9 legacy) & MC 12/DG (8 legacy, 100% old) carry the highest risk.'}
                 </p>
               </div>
               <BarChart3 className="h-4 w-4 text-[var(--accent)]" />
             </div>
-            <LegacyMachineBarChart machines={filteredMachines} isDark={isDark} />
+            <LegacyMachineBarChart machines={filteredMachines} isDark={isDark} lang={lang} />
           </article>
         </section>
 
@@ -416,28 +468,32 @@ export default function DashboardPage() {
           <div className="flex items-start justify-between gap-3 mb-4 flex-wrap">
             <div>
               <h2 className="text-base font-extrabold">
-                Standard vs. Actual Drive Amplifier Audit
+                {isId
+                  ? 'Audit Drive Amplifier: Standar vs. Aktual'
+                  : 'Standard vs. Actual Drive Amplifier Audit'}
               </h2>
               <p className="text-xs text-[var(--muted)] mt-0.5">
-                Full machine-by-machine verification across 54 standard 325W sections.
+                {isId
+                  ? 'Verifikasi lengkap tiap mesin pada 54 section standar 325W.'
+                  : 'Full machine-by-machine verification across 54 standard 325W sections.'}
               </p>
             </div>
             <span className="rounded-full bg-[var(--info-soft)] px-3 py-1 font-mono text-[10.5px] font-bold text-[var(--info)]">
-              Source: DA ESO Jakarta PPT
+              {isId ? 'Sumber: PPT DA ESO Jakarta' : 'Source: DA ESO Jakarta PPT'}
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[var(--border-strong)] bg-[var(--surface-2)] font-mono text-[10.5px] uppercase text-[var(--muted)]">
-                  <th className="py-3 px-3">Machine</th>
-                  <th className="py-3 px-3">Std Sect</th>
-                  <th className="py-3 px-3">SCS-0361 (Old)</th>
+                  <th className="py-3 px-3">{isId ? 'Mesin' : 'Machine'}</th>
+                  <th className="py-3 px-3">{isId ? 'Std Sect' : 'Std Sect'}</th>
+                  <th className="py-3 px-3">{isId ? 'SCS-0361 (Lama)' : 'SCS-0361 (Old)'}</th>
                   <th className="py-3 px-3">SCS-0239 (4KW)</th>
-                  <th className="py-3 px-3">SCS-0851 (New)</th>
+                  <th className="py-3 px-3">{isId ? 'SCS-0851 (Baru)' : 'SCS-0851 (New)'}</th>
                   <th className="py-3 px-3">Diff (Gap)</th>
-                  <th className="py-3 px-3">Risk Priority</th>
-                  <th className="py-3 px-3">Notes</th>
+                  <th className="py-3 px-3">{isId ? 'Prioritas Risiko' : 'Risk Priority'}</th>
+                  <th className="py-3 px-3">{isId ? 'Catatan' : 'Notes'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -461,23 +517,25 @@ export default function DashboardPage() {
                     <td className="py-3 px-3">
                       {m.id === '21/TG' ? (
                         <span className="rounded-full bg-[var(--danger-soft)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--danger)]">
-                          Critical #1
+                          {isId ? 'Kritis #1' : 'Critical #1'}
                         </span>
                       ) : m.id === '12/DG' ? (
                         <span className="rounded-full bg-[var(--danger-soft)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--danger)]">
-                          100% Legacy
+                          {isId ? '100% Lama' : '100% Legacy'}
                         </span>
                       ) : m.diff > 0 ? (
                         <span className="rounded-full bg-[var(--warn-soft)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--warn)]">
-                          Has Gap
+                          {isId ? 'Ada Gap' : 'Has Gap'}
                         </span>
                       ) : (
                         <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--accent)]">
-                          Partial New
+                          {isId ? 'Sebagian Baru' : 'Partial New'}
                         </span>
                       )}
                     </td>
-                    <td className="py-3 px-3 text-[var(--muted)]">{m.note}</td>
+                    <td className="py-3 px-3 text-[var(--muted)]">
+                      {isId ? m.noteId : m.noteEn}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -490,7 +548,9 @@ export default function DashboardPage() {
                   <td className="py-3 px-3 font-mono-num text-[var(--accent)]">{totals.totNew}</td>
                   <td className="py-3 px-3 font-mono-num text-[var(--warn)]">{totals.totDiff}</td>
                   <td colSpan={2} className="py-3 px-3 text-[var(--accent)]">
-                    {totals.needNew} units needed for 100% SCS-0851
+                    {isId
+                      ? `${totals.needNew} unit dibutuhkan untuk 100% SCS-0851`
+                      : `${totals.needNew} units needed for 100% SCS-0851`}
                   </td>
                 </tr>
               </tfoot>
@@ -504,39 +564,61 @@ export default function DashboardPage() {
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <h2 className="text-base font-extrabold">
-                  Repair vs. New Replacement Cost (USD)
+                  {isId
+                    ? 'Perbandingan Biaya Repair vs. Unit Baru (USD)'
+                    : 'Repair vs. New Replacement Cost (USD)'}
                 </h2>
                 <p className="text-xs text-[var(--muted)] mt-0.5">
-                  SCS-0361 Repair ($1,078/sect · $58,212) vs. SCS-0851 New ($3,659/sect · $197,586).
+                  {isId
+                    ? 'Repair SCS-0361 ($1,078/sect · $58,212) vs. Baru SCS-0851 ($3,659/sect · $197,586).'
+                    : 'SCS-0361 Repair ($1,078/sect · $58,212) vs. SCS-0851 New ($3,659/sect · $197,586).'}
                 </p>
               </div>
               <span className="rounded-full bg-[var(--warn-soft)] px-2.5 py-1 font-mono text-[10px] font-bold text-[var(--warn)]">
-                3.39× Delta
+                {isId ? 'Selisih 3,39×' : '3.39× Delta'}
               </span>
             </div>
-            <CostComparisonBarChart machines={filteredMachines} isDark={isDark} />
+            <CostComparisonBarChart machines={filteredMachines} isDark={isDark} lang={lang} />
           </article>
 
           <article className="fe-card p-6">
             <div className="flex items-start justify-between gap-3 mb-4">
               <div>
                 <h2 className="text-base font-extrabold">
-                  Spare Parts Inventory (Good &amp; Bad Spares)
+                  {isId
+                    ? 'Stok Spare Part (Good & Bad Spare)'
+                    : 'Spare Parts Inventory (Good & Bad Spares)'}
                 </h2>
                 <p className="text-xs text-[var(--muted)] mt-0.5">
-                  Bad spares on hand (WS, DJ1, DJ2) vs. ready-to-deploy good spares.
+                  {isId
+                    ? 'Bad spare di lapangan (WS, DJ1, DJ2) vs. good spare siap pakai.'
+                    : 'Bad spares on hand (WS, DJ1, DJ2) vs. ready-to-deploy good spares.'}
                 </p>
               </div>
               <span className="rounded-full bg-[var(--danger-soft)] px-2.5 py-1 font-mono text-[10px] font-bold text-[var(--danger)]">
                 Store = 0 pcs
               </span>
             </div>
-            <SpareInventoryBarChart spares={SPARES} isDark={isDark} />
+            <SpareInventoryBarChart spares={SPARES} isDark={isDark} lang={lang} />
             <div className="mt-4 rounded-xl border-l-4 border-[var(--danger)] bg-[var(--danger-soft)] p-3.5 text-xs leading-relaxed">
-              <strong className="text-[var(--danger)]">Critical Spare Deficit:</strong> Maintaining full legacy{' '}
-              <strong>SCS-0361</strong> requires <strong>16 spares</strong> ($17,248 USD), but only{' '}
-              <strong>12 bad spares</strong> exist (<strong>-4 pcs deficit</strong>), with{' '}
-              <strong>0 good spares in Store</strong> (3.7% plant coverage).
+              <strong className="text-[var(--danger)]">
+                {isId ? 'Peringatan Defisit Spare:' : 'Critical Spare Deficit:'}
+              </strong>{' '}
+              {isId ? (
+                <>
+                  Mempertahankan tipe lama <strong>SCS-0361</strong> butuh minimal{' '}
+                  <strong>16 spare</strong> ($17,248 USD), namun bad spare hanya ada{' '}
+                  <strong>12 pcs</strong> (<strong>defisit -4 pcs</strong>), dengan{' '}
+                  <strong>0 good spare di Store</strong> (cadangan plant hanya 3,7%).
+                </>
+              ) : (
+                <>
+                  Maintaining full legacy <strong>SCS-0361</strong> requires{' '}
+                  <strong>16 spares</strong> ($17,248 USD), but only <strong>12 bad spares</strong>{' '}
+                  exist (<strong>-4 pcs deficit</strong>), with <strong>0 good spares in Store</strong>{' '}
+                  (3.7% plant coverage).
+                </>
+              )}
             </div>
           </article>
         </section>
@@ -546,10 +628,14 @@ export default function DashboardPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
             <div>
               <h2 className="text-base font-extrabold">
-                Interactive Phased Migration &amp; Budget Simulator
+                {isId
+                  ? 'Simulator Migrasi Bertahap & Anggaran Interaktif'
+                  : 'Interactive Phased Migration & Budget Simulator'}
               </h2>
               <p className="text-xs text-[var(--muted)] mt-0.5">
-                Select IS Machines or apply executive scenarios to simulate USD cost, obsolescence drop, and harvested spares.
+                {isId
+                  ? 'Pilih mesin atau skenario di bawah untuk menghitung estimasi biaya USD, penurunan risiko, dan spare lama yang bisa dialihkan.'
+                  : 'Select IS Machines or apply executive scenarios to simulate USD cost, obsolescence drop, and harvested spares.'}
               </p>
             </div>
             <div className="inline-flex rounded-xl border border-[var(--border-strong)] bg-[var(--surface-2)] p-1 gap-1 self-start">
@@ -565,7 +651,7 @@ export default function DashboardPage() {
                     : 'text-[var(--muted)] hover:text-[var(--ink)]'
                 }`}
               >
-                Upgrade SCS-0851 ($3,659)
+                {isId ? 'Upgrade SCS-0851 ($3,659)' : 'Upgrade SCS-0851 ($3,659)'}
               </button>
               <button
                 type="button"
@@ -579,17 +665,37 @@ export default function DashboardPage() {
                     : 'text-[var(--muted)] hover:text-[var(--ink)]'
                 }`}
               >
-                Repair SCS-0361 ($1,078)
+                {isId ? 'Repair SCS-0361 ($1,078)' : 'Repair SCS-0361 ($1,078)'}
               </button>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2 mb-4">
             {[
-              { id: 'p1', label: 'Phase 1: Critical MC 21/TG + MC 14/DG' },
-              { id: 'ppt2', label: 'PPT Scenario 2: Mix Gap Closure (4 Old + 1 New)' },
-              { id: 'ppt1', label: 'PPT Scenario 1: Keep Legacy (16 Spares)' },
-              { id: 'full', label: 'Full Plant Migration (43 Units SCS-0851)' },
+              {
+                id: 'p1',
+                label: isId
+                  ? 'Fase 1: Kritis MC 21/TG + MC 14/DG'
+                  : 'Phase 1: Critical MC 21/TG + MC 14/DG',
+              },
+              {
+                id: 'ppt2',
+                label: isId
+                  ? 'Skenario PPT 2: Mix Gap (4 Lama + 1 Baru)'
+                  : 'PPT Scenario 2: Mix Gap Closure (4 Old + 1 New)',
+              },
+              {
+                id: 'ppt1',
+                label: isId
+                  ? 'Skenario PPT 1: Tipe Lama (16 Spare)'
+                  : 'PPT Scenario 1: Keep Legacy (16 Spares)',
+              },
+              {
+                id: 'full',
+                label: isId
+                  ? 'Migrasi Penuh Plant (43 Unit SCS-0851)'
+                  : 'Full Plant Migration (43 Units SCS-0851)',
+              },
             ].map((p) => (
               <button
                 key={p.id}
@@ -643,7 +749,9 @@ export default function DashboardPage() {
                     <span className="font-mono-num text-[var(--accent)]">{formatUsd(c)}</span>
                   </div>
                   <div className="mt-1 text-[11px] text-[var(--muted)]">
-                    {u} units · Frees {m.old361} legacy spares if upgraded
+                    {isId
+                      ? `${u} unit · Membebaskan ${m.old361} spare lama jika di-upgrade`
+                      : `${u} units · Frees ${m.old361} legacy spares if upgraded`}
                   </div>
                 </button>
               );
@@ -653,15 +761,15 @@ export default function DashboardPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 rounded-2xl border border-[var(--border-strong)] bg-[var(--surface-2)] p-4">
             <div>
               <div className="font-mono text-[10px] uppercase text-[var(--muted)]">
-                Selected Scope
+                {isId ? 'Cakupan Terpilih' : 'Selected Scope'}
               </div>
               <div className="mt-1 font-mono-num text-xl font-extrabold">
-                {simSummary.units} Units
+                {simSummary.units} {isId ? 'Unit' : 'Units'}
               </div>
             </div>
             <div>
               <div className="font-mono text-[10px] uppercase text-[var(--muted)]">
-                Estimated Budget
+                {isId ? 'Estimasi Anggaran' : 'Estimated Budget'}
               </div>
               <div className="mt-1 font-mono-num text-xl font-extrabold text-[var(--accent)]">
                 {formatUsd(simSummary.cost)}
@@ -669,7 +777,7 @@ export default function DashboardPage() {
             </div>
             <div>
               <div className="font-mono text-[10px] uppercase text-[var(--muted)]">
-                Harvested Spares
+                {isId ? 'Spare Lama Tersedia' : 'Harvested Spares'}
               </div>
               <div className="mt-1 font-mono-num text-xl font-extrabold text-emerald-500">
                 +{simSummary.harvested} pcs
@@ -677,7 +785,7 @@ export default function DashboardPage() {
             </div>
             <div>
               <div className="font-mono text-[10px] uppercase text-[var(--muted)]">
-                Strategic Impact
+                {isId ? 'Dampak Strategis' : 'Strategic Impact'}
               </div>
               <div className="mt-1 text-xs font-bold leading-snug">{simSummary.note}</div>
             </div>

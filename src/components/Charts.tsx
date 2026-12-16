@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 import Chart from 'chart.js/auto';
-import { MachineAudit, SpareInventory, UNIT_COST, formatUsd } from '@/data/daEsoData';
+import { Lang, MachineAudit, SpareInventory, UNIT_COST, formatUsd } from '@/data/daEsoData';
 
 const BLACK_TOOLTIP = {
   enabled: true,
@@ -26,6 +26,7 @@ interface DonutProps {
   tot239: number;
   totDiff: number;
   isDark: boolean;
+  lang: Lang;
 }
 
 export function FleetCompositionDonut({
@@ -35,9 +36,11 @@ export function FleetCompositionDonut({
   tot239,
   totDiff,
   isDark,
+  lang,
 }: DonutProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<Chart | null>(null);
+  const isId = lang === 'id';
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -47,12 +50,19 @@ export function FleetCompositionDonut({
     chartRef.current = new Chart(canvas, {
       type: 'doughnut',
       data: {
-        labels: [
-          'SCS-0361-GR01 (Obsolete)',
-          'SCS-0851-GR01 (Production)',
-          'Diff / Missing Slot',
-          'SCS-0239 (4KW Mismatch)',
-        ],
+        labels: isId
+          ? [
+              'SCS-0361-GR01 (Obsolete)',
+              'SCS-0851-GR01 (Produksi Baru)',
+              'Diff / Slot Kosong',
+              'SCS-0239 (Mismatch 4KW)',
+            ]
+          : [
+              'SCS-0361-GR01 (Obsolete)',
+              'SCS-0851-GR01 (Production)',
+              'Diff / Missing Slot',
+              'SCS-0239 (4KW Mismatch)',
+            ],
         datasets: [
           {
             data: [totOld, totNew, totDiff, tot239],
@@ -81,7 +91,7 @@ export function FleetCompositionDonut({
               label: (ctx) => {
                 const v = Number(ctx.raw || 0);
                 const pct = totSect ? ((v / totSect) * 100).toFixed(1) : '0.0';
-                return ` ${v} units (${pct}%)`;
+                return ` ${v} ${isId ? 'unit' : 'units'} (${pct}%)`;
               },
             },
           },
@@ -92,7 +102,7 @@ export function FleetCompositionDonut({
     return () => {
       chartRef.current?.destroy();
     };
-  }, [totSect, totOld, totNew, tot239, totDiff, isDark]);
+  }, [totSect, totOld, totNew, tot239, totDiff, isDark, isId]);
 
   return (
     <div className="relative h-[190px] w-[190px] shrink-0">
@@ -100,7 +110,7 @@ export function FleetCompositionDonut({
       <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
         <span className="font-mono-num text-2xl font-extrabold">{totSect}</span>
         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
-          Sections
+          {isId ? 'Section' : 'Sections'}
         </span>
       </div>
     </div>
@@ -110,12 +120,15 @@ export function FleetCompositionDonut({
 export function LegacyMachineBarChart({
   machines,
   isDark,
+  lang,
 }: {
   machines: MachineAudit[];
   isDark: boolean;
+  lang: Lang;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<Chart | null>(null);
+  const isId = lang === 'id';
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -131,7 +144,7 @@ export function LegacyMachineBarChart({
         labels: machines.map((m) => m.name),
         datasets: [
           {
-            label: 'SCS-0361 (Obsolete)',
+            label: isId ? 'SCS-0361 (Lama)' : 'SCS-0361 (Obsolete)',
             data: machines.map((m) => m.old361),
             backgroundColor: machines.map((m) =>
               m.old361 >= 8 ? '#f43f5e' : m.old361 >= 5 ? '#10b981' : '#34d399'
@@ -141,7 +154,7 @@ export function LegacyMachineBarChart({
             barPercentage: 0.56,
           },
           {
-            label: 'SCS-0851 (New)',
+            label: isId ? 'SCS-0851 (Baru)' : 'SCS-0851 (New)',
             data: machines.map((m) => m.new851),
             backgroundColor: isDark ? 'rgba(56, 189, 248, 0.75)' : '#0e4da4',
             borderRadius: 12,
@@ -186,7 +199,9 @@ export function LegacyMachineBarChart({
                 const m = machines[idx];
                 if (!m) return '';
                 const pct = Math.round((m.old361 / m.sections) * 100);
-                return `Std: ${m.sections} sect · Legacy: ${pct}% · Diff: ${m.diff}`;
+                return isId
+                  ? `Standar: ${m.sections} sect · Lama: ${pct}% · Diff: ${m.diff}`
+                  : `Std: ${m.sections} sect · Legacy: ${pct}% · Diff: ${m.diff}`;
               },
             },
           },
@@ -197,7 +212,7 @@ export function LegacyMachineBarChart({
     return () => {
       chartRef.current?.destroy();
     };
-  }, [machines, isDark]);
+  }, [machines, isDark, isId]);
 
   return (
     <div className="relative h-[250px] w-full">
@@ -209,12 +224,15 @@ export function LegacyMachineBarChart({
 export function CostComparisonBarChart({
   machines,
   isDark,
+  lang,
 }: {
   machines: MachineAudit[];
   isDark: boolean;
+  lang: Lang;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<Chart | null>(null);
+  const isId = lang === 'id';
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -230,7 +248,7 @@ export function CostComparisonBarChart({
         labels: machines.map((m) => m.name),
         datasets: [
           {
-            label: 'SCS-0361 Repair ($1,078/sect)',
+            label: isId ? 'Repair SCS-0361 ($1,078/sect)' : 'SCS-0361 Repair ($1,078/sect)',
             data: machines.map((m) => m.sections * UNIT_COST.old361),
             backgroundColor: '#f59e0b',
             borderRadius: 10,
@@ -238,7 +256,7 @@ export function CostComparisonBarChart({
             barPercentage: 0.6,
           },
           {
-            label: 'SCS-0851 New Part ($3,659/sect)',
+            label: isId ? 'Unit Baru SCS-0851 ($3,659/sect)' : 'SCS-0851 New Part ($3,659/sect)',
             data: machines.map((m) => m.sections * UNIT_COST.new851),
             backgroundColor: '#10b981',
             borderRadius: 10,
@@ -291,7 +309,7 @@ export function CostComparisonBarChart({
     return () => {
       chartRef.current?.destroy();
     };
-  }, [machines, isDark]);
+  }, [machines, isDark, isId]);
 
   return (
     <div className="relative h-[260px] w-full">
@@ -303,12 +321,15 @@ export function CostComparisonBarChart({
 export function SpareInventoryBarChart({
   spares,
   isDark,
+  lang,
 }: {
   spares: SpareInventory[];
   isDark: boolean;
+  lang: Lang;
 }) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const chartRef = useRef<Chart | null>(null);
+  const isId = lang === 'id';
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -321,10 +342,12 @@ export function SpareInventoryBarChart({
     chartRef.current = new Chart(canvas, {
       type: 'bar',
       data: {
-        labels: ['Bad: WS', 'Bad: DJ1', 'Bad: DJ2', 'Good: Store', 'Good: W/S'],
+        labels: isId
+          ? ['Rusak: WS', 'Rusak: DJ1', 'Rusak: DJ2', 'Bagus: Store', 'Bagus: W/S']
+          : ['Bad: WS', 'Bad: DJ1', 'Bad: DJ2', 'Good: Store', 'Good: W/S'],
         datasets: [
           {
-            label: spares[0].type,
+            label: isId ? spares[0].typeId : spares[0].typeEn,
             data: [
               spares[0].wsBad,
               spares[0].dj1Bad,
@@ -337,7 +360,7 @@ export function SpareInventoryBarChart({
             borderSkipped: false,
           },
           {
-            label: spares[1].type,
+            label: isId ? spares[1].typeId : spares[1].typeEn,
             data: [
               spares[1].wsBad,
               spares[1].dj1Bad,
@@ -392,7 +415,7 @@ export function SpareInventoryBarChart({
     return () => {
       chartRef.current?.destroy();
     };
-  }, [spares, isDark]);
+  }, [spares, isDark, isId]);
 
   return (
     <div className="relative h-[230px] w-full">

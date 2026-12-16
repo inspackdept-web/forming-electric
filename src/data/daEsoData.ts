@@ -1,3 +1,5 @@
+export type Lang = 'en' | 'id';
+
 export interface MachineAudit {
   id: string;
   name: string;
@@ -7,12 +9,14 @@ export interface MachineAudit {
   kw4_239: number;
   new851: number;
   diff: number;
-  note: string;
+  noteEn: string;
+  noteId: string;
 }
 
 export interface SpareInventory {
   id: string;
-  type: string;
+  typeEn: string;
+  typeId: string;
   status: 'OBSOLETE' | 'PRODUCTION';
   wsBad: number;
   dj1Bad: number;
@@ -38,7 +42,8 @@ export const MACHINES: MachineAudit[] = [
     kw4_239: 0,
     new851: 3,
     diff: 0,
-    note: '37.5% migrated to SCS-0851',
+    noteEn: '37.5% migrated to SCS-0851',
+    noteId: '37,5% sudah migrasi ke SCS-0851',
   },
   {
     id: '12/DG',
@@ -49,7 +54,8 @@ export const MACHINES: MachineAudit[] = [
     kw4_239: 0,
     new851: 0,
     diff: 0,
-    note: '100% legacy SCS-0361 (zero new units)',
+    noteEn: '100% legacy SCS-0361 (zero new units)',
+    noteId: '100% tipe lama SCS-0361 (belum ada unit baru)',
   },
   {
     id: '14/DG',
@@ -60,7 +66,8 @@ export const MACHINES: MachineAudit[] = [
     kw4_239: 0,
     new851: 1,
     diff: 2,
-    note: '2 missing section slots (Diff)',
+    noteEn: '2 missing section slots (Diff)',
+    noteId: 'Selisih 2 slot section kosong (Diff)',
   },
   {
     id: '21/TG',
@@ -71,7 +78,8 @@ export const MACHINES: MachineAudit[] = [
     kw4_239: 1,
     new851: 0,
     diff: 2,
-    note: 'Highest legacy count + 4KW mismatch + 2 Diff',
+    noteEn: 'Highest legacy count + 4KW mismatch + 2 Diff',
+    noteId: 'Tipe lama terbanyak + 1 unit 4KW + 2 Diff',
   },
   {
     id: '22/DG',
@@ -82,7 +90,8 @@ export const MACHINES: MachineAudit[] = [
     kw4_239: 0,
     new851: 3,
     diff: 0,
-    note: '50% migrated to SCS-0851',
+    noteEn: '50% migrated to SCS-0851',
+    noteId: '50% sudah migrasi ke SCS-0851',
   },
   {
     id: '24/TG',
@@ -93,14 +102,16 @@ export const MACHINES: MachineAudit[] = [
     kw4_239: 0,
     new851: 4,
     diff: 0,
-    note: '33.3% migrated (Triple Gob line)',
+    noteEn: '33.3% migrated (Triple Gob line)',
+    noteId: '33,3% sudah migrasi (line Triple Gob)',
   },
 ];
 
 export const SPARES: SpareInventory[] = [
   {
     id: 'old',
-    type: 'SCS-0361-GR01 (Old / 325W)',
+    typeEn: 'SCS-0361-GR01 (Old / 325W)',
+    typeId: 'SCS-0361-GR01 (Tipe Lama / 325W)',
     status: 'OBSOLETE',
     wsBad: 4,
     dj1Bad: 8,
@@ -112,7 +123,8 @@ export const SPARES: SpareInventory[] = [
   },
   {
     id: 'new',
-    type: 'SCS-0851-GR01 (New / 325W)',
+    typeEn: 'SCS-0851-GR01 (New / 325W)',
+    typeId: 'SCS-0851-GR01 (Tipe Baru / 325W)',
     status: 'PRODUCTION',
     wsBad: 1,
     dj1Bad: 0,

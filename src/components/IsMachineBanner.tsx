@@ -2,10 +2,12 @@
 
 import { useState } from 'react';
 import { Zap } from 'lucide-react';
+import { Lang } from '@/data/daEsoData';
 
-export function IsMachineBanner() {
+export function IsMachineBanner({ lang = 'en' }: { lang?: Lang }) {
   const [mode, setMode] = useState<'8sect' | '12sect'>('8sect');
   const is12 = mode === '12sect';
+  const isId = lang === 'id';
 
   const xs8 = [34, 86, 138, 190, 242, 294, 346, 398];
   const xs12 = [26, 64, 102, 140, 178, 216, 254, 292, 330, 368, 406, 444];
@@ -32,7 +34,7 @@ export function IsMachineBanner() {
         <div className="max-w-[470px] flex-1">
           <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-400/15 px-3 py-1 font-mono text-[10.5px] font-bold uppercase tracking-wider text-emerald-300 mb-3">
             <Zap className="h-3 w-3" />
-            Forming Electric · Live Line Telemetry
+            {isId ? 'Forming Electric · Telemetri Line' : 'Forming Electric · Live Line Telemetry'}
           </div>
           <h2 className="text-xl md:text-2xl font-extrabold tracking-tight text-white mb-2">
             {is12
@@ -41,8 +43,12 @@ export function IsMachineBanner() {
           </h2>
           <p className="text-[13px] leading-relaxed text-slate-300 mb-4">
             {is12
-              ? 'Active on MC 21/TG & MC 24/TG (24 Drive Amplifier sections total). Switch view below to inspect Double Gob lines.'
-              : 'Active on MC 11/DG, MC 12/DG, MC 14/DG & MC 22/DG (30 Drive Amplifier sections total). Switch view below to inspect Triple Gob lines.'}
+              ? isId
+                ? 'Aktif di MC 21/TG & MC 24/TG (total 24 section Drive Amplifier). Pilih tampilan di bawah untuk melihat line Double Gob.'
+                : 'Active on MC 21/TG & MC 24/TG (24 Drive Amplifier sections total). Switch view below to inspect Double Gob lines.'
+              : isId
+                ? 'Aktif di MC 11/DG, MC 12/DG, MC 14/DG & MC 22/DG (total 30 section Drive Amplifier). Pilih tampilan di bawah untuk melihat line Triple Gob.'
+                : 'Active on MC 11/DG, MC 12/DG, MC 14/DG & MC 22/DG (30 Drive Amplifier sections total). Switch view below to inspect Triple Gob lines.'}
           </p>
 
           <div className="inline-flex rounded-xl border border-white/15 bg-white/10 p-1 gap-1">
