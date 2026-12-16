@@ -126,8 +126,8 @@ export default function DashboardPage() {
       units = 16;
       cost = 16 * UNIT_COST.old361;
       note = isId
-        ? 'Skenario PPT 1: Pertahankan SCS-0361 (butuh 16 spare vs 12 bad spare = defisit -4 pcs)'
-        : 'PPT Scenario 1: Keep SCS-0361 (16 spares needed vs 12 bad spares = -4 pcs deficit)';
+        ? 'Skenario 1: Pertahankan SCS-0361 (butuh 16 spare vs 12 bad spare = defisit -4 pcs)'
+        : 'Scenario 1: Keep SCS-0361 (16 spares needed vs 12 bad spares = -4 pcs deficit)';
     } else if (simPreset === 'ppt2') {
       units = 5;
       cost = 4 * UNIT_COST.old361 + UNIT_COST.new851;
@@ -689,14 +689,14 @@ export default function DashboardPage() {
               {
                 id: 'ppt2',
                 label: isId
-                  ? 'Skenario PPT 2: Mix Gap (4 Lama + 1 Baru)'
-                  : 'PPT Scenario 2: Mix Gap Closure (4 Old + 1 New)',
+                  ? 'Skenario 2: Mix Gap (4 Lama + 1 Baru)'
+                  : 'Scenario 2: Mix Gap Closure (4 Old + 1 New)',
               },
               {
                 id: 'ppt1',
                 label: isId
-                  ? 'Skenario PPT 1: Tipe Lama (16 Spare)'
-                  : 'PPT Scenario 1: Keep Legacy (16 Spares)',
+                  ? 'Skenario 1: Tipe Lama (16 Spare)'
+                  : 'Scenario 1: Keep Legacy (16 Spares)',
               },
               {
                 id: 'full',
