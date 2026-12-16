@@ -86,6 +86,49 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/* ========== GLOSSY SHIMMER & TACTILE HOVER FOR ALL CLICKABLE ITEMS ========== */
+.fe-interactive {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.22s ease,
+    border-color 0.22s ease,
+    background-color 0.22s ease;
+}
+.fe-interactive::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -85%;
+  width: 55%;
+  height: 200%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.38) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg);
+  pointer-events: none;
+  opacity: 0;
+}
+.fe-interactive:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 10px 24px -8px rgba(16, 124, 73, 0.35),
+    0 0 0 1px rgba(16, 185, 129, 0.32);
+}
+.fe-interactive:hover::after {
+  opacity: 1;
+  animation: feShimmerSweep 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.fe-interactive:active {
+  transform: translateY(0) scale(0.985);
+}
+@keyframes feShimmerSweep {
+  0% { left: -85%; }
+  100% { left: 135%; }
+}
+
 /* ========== EXACT IS MACHINE BANNER SVG ANIMATIONS ========== */
 .hero-art {
   width: 100%;

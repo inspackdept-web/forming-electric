@@ -55,7 +55,7 @@ export function IsMachineBanner({ lang = 'en' }: { lang?: Lang }) {
             <button
               type="button"
               onClick={() => setMode('8sect')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`fe-interactive px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
                 !is12
                   ? 'bg-gradient-to-r from-[#0e4da4] to-[#009944] text-white shadow-md'
                   : 'text-slate-300 hover:text-white'
@@ -66,7 +66,7 @@ export function IsMachineBanner({ lang = 'en' }: { lang?: Lang }) {
             <button
               type="button"
               onClick={() => setMode('12sect')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`fe-interactive px-3.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
                 is12
                   ? 'bg-gradient-to-r from-[#0e4da4] to-[#009944] text-white shadow-md'
                   : 'text-slate-300 hover:text-white'

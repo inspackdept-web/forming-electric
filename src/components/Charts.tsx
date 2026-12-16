@@ -67,9 +67,12 @@ export function FleetCompositionDonut({
           {
             data: [totOld, totNew, totDiff, tot239],
             backgroundColor: ['#f43f5e', '#10b981', '#f59e0b', '#0ea5e9'],
+            hoverBackgroundColor: ['#fb7185', '#34d399', '#fbbf24', '#38bdf8'],
             borderColor: isDark ? '#0b1a13' : '#ffffff',
+            hoverBorderColor: '#ffffff',
             borderWidth: 3,
-            hoverOffset: 8,
+            hoverBorderWidth: 4,
+            hoverOffset: 16,
           },
         ],
       },
@@ -77,6 +80,15 @@ export function FleetCompositionDonut({
         responsive: true,
         maintainAspectRatio: false,
         cutout: '70%',
+        onHover: (event, elements) => {
+          const target = event.native?.target as HTMLElement | null;
+          if (target) target.style.cursor = elements.length ? 'pointer' : 'default';
+        },
+        transitions: {
+          active: {
+            animation: { duration: 320, easing: 'easeOutQuart' },
+          },
+        },
         animation: {
           animateRotate: true,
           animateScale: true,
@@ -149,6 +161,11 @@ export function LegacyMachineBarChart({
             backgroundColor: machines.map((m) =>
               m.old361 >= 8 ? '#f43f5e' : m.old361 >= 5 ? '#10b981' : '#34d399'
             ),
+            hoverBackgroundColor: machines.map((m) =>
+              m.old361 >= 8 ? '#fb7185' : '#34d399'
+            ),
+            hoverBorderColor: '#ffffff',
+            hoverBorderWidth: 2,
             borderRadius: 12,
             borderSkipped: false,
             barPercentage: 0.56,
@@ -157,6 +174,9 @@ export function LegacyMachineBarChart({
             label: isId ? 'SCS-0851 (Baru)' : 'SCS-0851 (New)',
             data: machines.map((m) => m.new851),
             backgroundColor: isDark ? 'rgba(56, 189, 248, 0.75)' : '#0e4da4',
+            hoverBackgroundColor: '#38bdf8',
+            hoverBorderColor: '#ffffff',
+            hoverBorderWidth: 2,
             borderRadius: 12,
             borderSkipped: false,
             barPercentage: 0.56,
@@ -167,6 +187,15 @@ export function LegacyMachineBarChart({
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
+        onHover: (event, elements) => {
+          const target = event.native?.target as HTMLElement | null;
+          if (target) target.style.cursor = elements.length ? 'pointer' : 'default';
+        },
+        transitions: {
+          active: {
+            animation: { duration: 280, easing: 'easeOutQuart' },
+          },
+        },
         animation: { duration: 900, easing: 'easeOutQuart' },
         scales: {
           x: {
@@ -251,6 +280,9 @@ export function CostComparisonBarChart({
             label: isId ? 'Repair SCS-0361 ($1,078/sect)' : 'SCS-0361 Repair ($1,078/sect)',
             data: machines.map((m) => m.sections * UNIT_COST.old361),
             backgroundColor: '#f59e0b',
+            hoverBackgroundColor: '#fbbf24',
+            hoverBorderColor: '#ffffff',
+            hoverBorderWidth: 2,
             borderRadius: 10,
             borderSkipped: false,
             barPercentage: 0.6,
@@ -259,6 +291,9 @@ export function CostComparisonBarChart({
             label: isId ? 'Unit Baru SCS-0851 ($3,659/sect)' : 'SCS-0851 New Part ($3,659/sect)',
             data: machines.map((m) => m.sections * UNIT_COST.new851),
             backgroundColor: '#10b981',
+            hoverBackgroundColor: '#34d399',
+            hoverBorderColor: '#ffffff',
+            hoverBorderWidth: 2,
             borderRadius: 10,
             borderSkipped: false,
             barPercentage: 0.6,
@@ -269,6 +304,15 @@ export function CostComparisonBarChart({
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
+        onHover: (event, elements) => {
+          const target = event.native?.target as HTMLElement | null;
+          if (target) target.style.cursor = elements.length ? 'pointer' : 'default';
+        },
+        transitions: {
+          active: {
+            animation: { duration: 280, easing: 'easeOutQuart' },
+          },
+        },
         animation: { duration: 950, easing: 'easeOutQuart' },
         scales: {
           x: {
@@ -356,6 +400,9 @@ export function SpareInventoryBarChart({
               spares[0].workshopGood,
             ],
             backgroundColor: '#f43f5e',
+            hoverBackgroundColor: '#fb7185',
+            hoverBorderColor: '#ffffff',
+            hoverBorderWidth: 2,
             borderRadius: 10,
             borderSkipped: false,
           },
@@ -369,6 +416,9 @@ export function SpareInventoryBarChart({
               spares[1].workshopGood,
             ],
             backgroundColor: '#10b981',
+            hoverBackgroundColor: '#34d399',
+            hoverBorderColor: '#ffffff',
+            hoverBorderWidth: 2,
             borderRadius: 10,
             borderSkipped: false,
           },
@@ -378,6 +428,15 @@ export function SpareInventoryBarChart({
         responsive: true,
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
+        onHover: (event, elements) => {
+          const target = event.native?.target as HTMLElement | null;
+          if (target) target.style.cursor = elements.length ? 'pointer' : 'default';
+        },
+        transitions: {
+          active: {
+            animation: { duration: 280, easing: 'easeOutQuart' },
+          },
+        },
         animation: { duration: 900, easing: 'easeOutQuart' },
         scales: {
           x: {

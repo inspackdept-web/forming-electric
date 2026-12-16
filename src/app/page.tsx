@@ -194,7 +194,7 @@ export default function DashboardPage() {
                     key={f}
                     type="button"
                     onClick={() => setLineFilter(f)}
-                    className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    className={`fe-interactive px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       lineFilter === f
                         ? 'bg-[var(--accent)] text-white shadow-xs'
                         : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -216,7 +216,7 @@ export default function DashboardPage() {
                 type="button"
                 onClick={() => setLang((l) => (l === 'en' ? 'id' : 'en'))}
                 title={isId ? 'Switch to English' : 'Ganti ke Bahasa Indonesia'}
-                className="h-9 px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-extrabold text-[var(--ink)] hover:border-[var(--accent)] inline-flex items-center gap-1.5 cursor-pointer"
+                className="fe-interactive h-9 px-3 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-extrabold text-[var(--ink)] hover:border-[var(--accent)] inline-flex items-center gap-1.5 cursor-pointer"
               >
                 <Languages className="h-3.5 w-3.5 text-[var(--accent)]" />
                 <span>{lang.toUpperCase()}</span>
@@ -228,7 +228,7 @@ export default function DashboardPage() {
                 onClick={toggleTheme}
                 aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
                 title={isDark ? (isId ? 'Mode Terang' : 'Light Mode') : (isId ? 'Mode Gelap' : 'Dark Mode')}
-                className="h-9 w-9 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] grid place-items-center cursor-pointer"
+                className="fe-interactive h-9 w-9 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] grid place-items-center cursor-pointer"
               >
                 {isDark ? (
                   <Sun className="h-4 w-4 text-amber-400" />
@@ -243,7 +243,7 @@ export default function DashboardPage() {
                 onClick={togglePresentation}
                 aria-label="Presentation Mode"
                 title={isId ? 'Mode Presentasi' : 'Presentation Mode'}
-                className="h-9 w-9 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] grid place-items-center cursor-pointer"
+                className="fe-interactive h-9 w-9 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--accent)] grid place-items-center cursor-pointer"
               >
                 <Maximize2 className="h-4 w-4" />
               </button>
@@ -254,7 +254,7 @@ export default function DashboardPage() {
                 onClick={() => window.print()}
                 aria-label="Export PDF"
                 title={isId ? 'Cetak / Export PDF' : 'Print / Export PDF'}
-                className="h-9 w-9 rounded-xl bg-[var(--accent)] hover:brightness-110 text-white grid place-items-center shadow-sm cursor-pointer"
+                className="fe-interactive h-9 w-9 rounded-xl bg-[var(--accent)] hover:brightness-110 text-white grid place-items-center shadow-sm cursor-pointer"
               >
                 <Printer className="h-4 w-4" />
               </button>
@@ -268,7 +268,7 @@ export default function DashboardPage() {
           type="button"
           onClick={togglePresentation}
           title={isId ? 'Keluar Presentasi' : 'Exit Presentation'}
-          className="no-print fixed top-4 right-4 z-50 h-9 w-9 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] shadow-lg grid place-items-center cursor-pointer"
+          className="fe-interactive no-print fixed top-4 right-4 z-50 h-9 w-9 rounded-xl border border-[var(--border-strong)] bg-[var(--surface)] text-[var(--ink)] shadow-lg grid place-items-center cursor-pointer"
         >
           <Minimize2 className="h-4 w-4" />
         </button>
@@ -653,7 +653,7 @@ export default function DashboardPage() {
                   setSimMode('upgrade');
                   if (simPreset === 'ppt1' || simPreset === 'ppt2') setSimPreset('custom');
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                className={`fe-interactive px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
                   simMode === 'upgrade'
                     ? 'bg-[var(--accent)] text-white'
                     : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -667,7 +667,7 @@ export default function DashboardPage() {
                   setSimMode('repair');
                   if (simPreset === 'ppt1' || simPreset === 'ppt2') setSimPreset('custom');
                 }}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
+                className={`fe-interactive px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer transition-all ${
                   simMode === 'repair'
                     ? 'bg-[var(--accent)] text-white'
                     : 'text-[var(--muted)] hover:text-[var(--ink)]'
@@ -709,7 +709,7 @@ export default function DashboardPage() {
                 key={p.id}
                 type="button"
                 onClick={() => applyPreset(p.id as 'p1' | 'ppt1' | 'ppt2' | 'full')}
-                className={`px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
+                className={`fe-interactive px-3.5 py-2 rounded-xl border text-xs font-bold cursor-pointer transition-all ${
                   simPreset === p.id
                     ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
                     : 'border-[var(--border-strong)] bg-[var(--surface-2)] text-[var(--ink-2)] hover:border-[var(--accent)]'
@@ -739,7 +739,7 @@ export default function DashboardPage() {
                       return next;
                     });
                   }}
-                  className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`fe-interactive p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
                     sel
                       ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
                       : 'border-[var(--border-strong)] bg-[var(--surface-2)] hover:border-[var(--accent)]'
