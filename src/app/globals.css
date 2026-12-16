@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --surface-2: #f7faf8;
+  --border: #e3ece7;
+  --border-strong: #cddbd4;
+  --ink: #0c1f17;
+  --ink-2: #334b40;
+  --muted: #647b70;
+  --accent: #107c49;
+  --accent-bright: #16a34a;
+  --accent-soft: #e7f6ee;
+  --hero-card: linear-gradient(135deg, #0b3d25 0%, #146c43 100%);
+  --danger: #e11d48;
+  --danger-soft: #fff1f4;
+  --warn: #d97706;
+  --warn-soft: #fffbeb;
+  --info: #0284c7;
+  --info-soft: #e0f2fe;
+  --card-shadow: 0 2px 8px rgba(12, 31, 23, 0.03), 0 12px 28px -12px rgba(12, 31, 23, 0.07);
+}
+
+[data-theme="dark"] {
+  --bg: #050f0a;
+  --surface: rgba(11, 26, 18, 0.88);
+  --surface-2: rgba(17, 38, 27, 0.72);
+  --border: rgba(52, 211, 153, 0.14);
+  --border-strong: rgba(52, 211, 153, 0.28);
+  --ink: #f0fdf4;
+  --ink-2: #cbd5e1;
+  --muted: #86a395;
+  --accent: #10b981;
+  --accent-bright: #34d399;
+  --accent-soft: rgba(16, 185, 129, 0.15);
+  --hero-card: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+  --danger: #fb7185;
+  --danger-soft: rgba(244, 63, 94, 0.15);
+  --warn: #fbbf24;
+  --warn-soft: rgba(245, 158, 11, 0.15);
+  --info: #38bdf8;
+  --info-soft: rgba(56, 189, 248, 0.15);
+  --card-shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(52, 211, 153, 0.08);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Smooth Dark <-> Light View Transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) { z-index: 1; }
+::view-transition-new(root) { z-index: 9999; }
+
+.fe-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--card-shadow);
+  backdrop-filter: blur(14px);
+}
+
+.fe-card-hero {
+  background: var(--hero-card);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  box-shadow: 0 16px 34px -12px rgba(11, 61, 37, 0.45);
+  color: #ffffff;
+}
+
+.font-mono-num {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ========== EXACT IS MACHINE BANNER SVG ANIMATIONS ========== */
+.hero-art {
+  width: 100%;
+  max-width: 560px;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.42));
+}
+.belt-roll { stroke-dasharray: 5 10; animation: beltMove 0.46s linear infinite; }
+@keyframes beltMove { to { stroke-dashoffset: -30; } }
+
+/* Center Servo Shear (cuts every 1.0s for 8 sections = 8.0s cycle) */
+.f-shear-l { animation: shearLeft 1.0s cubic-bezier(.4,0,.2,1) infinite; }
+.f-shear-r { animation: shearRight 1.0s cubic-bezier(.4,0,.2,1) infinite; }
+.f-spark   { animation: shearSpark 1.0s ease-out infinite; transform-origin: 216px 38px; }
+@keyframes shearLeft { 0%, 16%, 100% { transform: translateX(0); } 6%, 11% { transform: translateX(11px); } }
+@keyframes shearRight { 0%, 16%, 100% { transform: translateX(0); } 6%, 11% { transform: translateX(-11px); } }
+@keyframes shearSpark { 0%, 15%, 100% { opacity: 0; transform: scale(0.35); } 7% { opacity: 1; transform: scale(1.25); } }
+
+/* 8-Section Double Gob Animations (8.0s cycle) */
+.m-l { animation: moldCloseL 8s cubic-bezier(.4,0,.2,1) infinite; }
+.m-r { animation: moldCloseR 8s cubic-bezier(.4,0,.2,1) infinite; }
+.m-head { animation: headDown 8s cubic-bezier(.4,0,.2,1) infinite; }
+.sect-glow { animation: sectPulse 8s ease-in-out infinite; opacity: 0; }
+.sect-bottles { animation: sectBottleOut 8s linear infinite; opacity: 0; }
+.st-8 { animation-delay: 0s; } .st-7 { animation-delay: 1s; } .st-6 { animation-delay: 2s; } .st-5 { animation-delay: 3s; }
+.st-4 { animation-delay: 4s; } .st-3 { animation-delay: 5s; } .st-2 { animation-delay: 6s; } .st-1 { animation-delay: 7s; }
+@keyframes moldCloseL { 0%, 4.5%, 18%, 100% { transform: translateX(0); } 7.5%, 14.5% { transform: translateX(7.5px); } }
+@keyframes moldCloseR { 0%, 4.5%, 18%, 100% { transform: translateX(0); } 7.5%, 14.5% { transform: translateX(-7.5px); } }
+@keyframes headDown { 0%, 6%, 16.5%, 100% { transform: translateY(0); } 9%, 14% { transform: translateY(8px); } }
+@keyframes sectPulse { 0%, 7%, 17%, 100% { opacity: 0; } 10%, 14% { opacity: 0.95; } }
+@keyframes sectBottleOut {
+  0%, 14.5% { transform: translate(0, 0) scale(0.85); opacity: 0; }
+  17.5% { transform: translate(0, 26px) scale(1); opacity: 1; }
+  99% { transform: translate(430px, 26px) scale(1); opacity: 1; }
+  100% { transform: translate(432px, 26px) scale(1); opacity: 0; }
+}
+
+/* 12-Section Triple Gob Animations (9.6s cycle, 0.8s per section) */
+.f12-shear-l { animation: shearLeft 0.8s cubic-bezier(.4,0,.2,1) infinite; }
+.f12-shear-r { animation: shearRight 0.8s cubic-bezier(.4,0,.2,1) infinite; }
+.f12-spark   { animation: shearSpark 0.8s ease-out infinite; transform-origin: 235px 38px; }
+.m12-l { animation: mold12CloseL 9.6s cubic-bezier(.4,0,.2,1) infinite; }
+.m12-r { animation: mold12CloseR 9.6s cubic-bezier(.4,0,.2,1) infinite; }
+.m12-head { animation: head12Down 9.6s cubic-bezier(.4,0,.2,1) infinite; }
+.sect12-glow { animation: sect12Pulse 9.6s ease-in-out infinite; opacity: 0; }
+.sect12-bottles { animation: sect12BottleOut 9.6s linear infinite; opacity: 0; }
+.st12-12 { animation-delay: 0s; } .st12-11 { animation-delay: 0.8s; } .st12-10 { animation-delay: 1.6s; } .st12-9 { animation-delay: 2.4s; }
+.st12-8 { animation-delay: 3.2s; } .st12-7 { animation-delay: 4.0s; } .st12-6 { animation-delay: 4.8s; } .st12-5 { animation-delay: 5.6s; }
+.st12-4 { animation-delay: 6.4s; } .st12-3 { animation-delay: 7.2s; } .st12-2 { animation-delay: 8.0s; } .st12-1 { animation-delay: 8.8s; }
+@keyframes mold12CloseL { 0%, 4%, 15%, 100% { transform: translateX(0); } 6.5%, 12.5% { transform: translateX(5.5px); } }
+@keyframes mold12CloseR { 0%, 4%, 15%, 100% { transform: translateX(0); } 6.5%, 12.5% { transform: translateX(-5.5px); } }
+@keyframes head12Down { 0%, 5%, 14%, 100% { transform: translateY(0); } 7.5%, 12% { transform: translateY(7px); } }
+@keyframes sect12Pulse { 0%, 6%, 14.5%, 100% { opacity: 0; } 8.5%, 12% { opacity: 0.95; } }
+@keyframes sect12BottleOut {
+  0%, 12% { transform: translate(0, 0) scale(0.85); opacity: 0; }
+  14.5% { transform: translate(0, 26px) scale(1); opacity: 1; }
+  99% { transform: translate(455px, 26px) scale(1); opacity: 1; }
+  100% { transform: translate(459px, 26px) scale(1); opacity: 0; }
+}
+
+@media print {
+  .no-print { display: none !important; }
+}
