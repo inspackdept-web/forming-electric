@@ -200,7 +200,7 @@ export function LegacyMachineBarChart({
   }, [machines, isDark]);
 
   return (
-    <div className="h-[250px] w-full">
+    <div className="relative h-[250px] w-full">
       <canvas ref={canvasRef} />
     </div>
   );
@@ -294,7 +294,7 @@ export function CostComparisonBarChart({
   }, [machines, isDark]);
 
   return (
-    <div className="h-[260px] w-full">
+    <div className="relative h-[260px] w-full">
       <canvas ref={canvasRef} />
     </div>
   );
@@ -395,7 +395,7 @@ export function SpareInventoryBarChart({
   }, [spares, isDark]);
 
   return (
-    <div className="h-[230px] w-full">
+    <div className="relative h-[230px] w-full">
       <canvas ref={canvasRef} />
     </div>
   );
