@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   BarChart3,
@@ -82,6 +82,16 @@ export default function DashboardPage() {
       setPresentation((p) => !p);
     }
   };
+
+  useEffect(() => {
+    const onFullscreenChange = () => {
+      if (!document.fullscreenElement) {
+        setPresentation(false);
+      }
+    };
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
 
   const filteredMachines = useMemo(() => {
     return MACHINES.filter((m) => lineFilter === 'ALL' || m.lineType === lineFilter);
@@ -289,82 +299,80 @@ export default function DashboardPage() {
         {/* Switchable Wide IS Machine Banner */}
         <IsMachineBanner lang={lang} />
 
-        {/* 4 KPI CARDS */}
-        <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <article className="fe-card-hero p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-100">
-                {isId ? 'Kapasitas Standar Mesin' : 'Standard Machine Scope'}
+        {/* 4 KPI CARDS (COMPACT SINGLE ROW ON DESKTOP/LAPTOP) */}
+        <section className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <article className="fe-card-hero p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-emerald-100">
+                {isId ? 'Kapasitas Standar' : 'Standard Scope'}
               </span>
-              <Cpu className="h-4 w-4 text-emerald-200" />
+              <Cpu className="h-4 w-4 text-emerald-200 shrink-0" />
             </div>
-            <div className="mt-3 font-mono-num text-3xl font-extrabold">
+            <div className="mt-2 font-mono-num text-2xl font-extrabold">
               {totals.totSect}{' '}
-              <span className="text-sm font-semibold text-emerald-100/85">
+              <span className="text-xs font-semibold text-emerald-100/85">
                 {isId ? 'Section' : 'Sections'}
               </span>
             </div>
-            <div className="mt-2 text-xs text-emerald-100/85">
-              {filteredMachines.length} {isId ? 'Mesin IS · Drive Amp 325W' : 'IS Machines · 325W Drive Amp'}
+            <div className="mt-1.5 text-[11px] text-emerald-100/85">
+              {filteredMachines.length} {isId ? 'Mesin IS · 325W DA' : 'IS Machines · 325W DA'}
             </div>
           </article>
 
-          <article className="fe-card p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                {isId ? 'Eksposur Tipe Obsolete' : 'Obsolete Exposure'}
+          <article className="fe-card p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                {isId ? 'Eksposur Obsolete' : 'Obsolete Exposure'}
               </span>
-              <AlertTriangle className="h-4 w-4 text-[var(--danger)]" />
+              <AlertTriangle className="h-4 w-4 text-[var(--danger)] shrink-0" />
             </div>
-            <div className="mt-3 font-mono-num text-3xl font-extrabold">{totals.legacyPct}%</div>
-            <div className="mt-2 flex items-center gap-2 text-xs text-[var(--muted)]">
-              <span className="rounded-full bg-[var(--danger-soft)] px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[var(--danger)]">
+            <div className="mt-2 font-mono-num text-2xl font-extrabold">{totals.legacyPct}%</div>
+            <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[var(--muted)] flex-wrap">
+              <span className="rounded-full bg-[var(--danger-soft)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--danger)]">
                 {totals.totOld} SCS-0361
               </span>
               <span>
-                {totals.newPct}% {isId ? 'Baru' : 'New'} ({totals.totNew} pcs)
+                {totals.newPct}% {isId ? 'Baru' : 'New'} ({totals.totNew})
               </span>
             </div>
           </article>
 
-          <article className="fe-card p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                {isId ? 'Gap Standar & Buffer' : 'Standard Gap & Buffer'}
+          <article className="fe-card p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                {isId ? 'Gap & Buffer' : 'Gap & Buffer'}
               </span>
-              <ShieldAlert className="h-4 w-4 text-[var(--warn)]" />
+              <ShieldAlert className="h-4 w-4 text-[var(--warn)] shrink-0" />
             </div>
-            <div className="mt-3 font-mono-num text-3xl font-extrabold">
+            <div className="mt-2 font-mono-num text-2xl font-extrabold">
               {totals.needStd}{' '}
-              <span className="text-sm font-semibold text-[var(--muted)]">
-                {isId ? 'DA Dibutuhkan' : 'DA Needed'}
+              <span className="text-xs font-semibold text-[var(--muted)]">
+                {isId ? 'DA Butuh' : 'DA Needed'}
               </span>
             </div>
-            <div className="mt-2 flex items-center gap-2 text-xs text-[var(--muted)]">
-              <span className="rounded-full bg-[var(--warn-soft)] px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[var(--warn)]">
+            <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[var(--muted)] flex-wrap">
+              <span className="rounded-full bg-[var(--warn-soft)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--warn)]">
                 {totals.totDiff} Diff + {totals.tot239} (4KW)
               </span>
-              <span>Store: 0 pcs</span>
+              <span>Store: 0</span>
             </div>
           </article>
 
-          <article className="fe-card p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                {isId ? 'Target Migrasi Penuh' : 'Full Migration Target'}
+          <article className="fe-card p-4">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[10.5px] font-bold uppercase tracking-wider text-[var(--muted)]">
+                {isId ? 'Target Migrasi' : 'Migration Target'}
               </span>
-              <DollarSign className="h-4 w-4 text-[var(--accent)]" />
+              <DollarSign className="h-4 w-4 text-[var(--accent)] shrink-0" />
             </div>
-            <div className="mt-3 font-mono-num text-3xl font-extrabold">
+            <div className="mt-2 font-mono-num text-2xl font-extrabold">
               {formatUsd(totals.needNew * UNIT_COST.new851)}
             </div>
-            <div className="mt-2 flex items-center gap-2 text-xs text-[var(--muted)]">
-              <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[var(--accent)]">
+            <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[var(--muted)] flex-wrap">
+              <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 font-mono text-[10px] font-bold text-[var(--accent)]">
                 {totals.needNew} × SCS-0851
               </span>
-              <span>
-                vs {formatUsd(totals.totSect * UNIT_COST.old361)} {isId ? 'Repair' : 'Repair'}
-              </span>
+              <span>vs {formatUsd(totals.totSect * UNIT_COST.old361)}</span>
             </div>
           </article>
         </section>
@@ -483,17 +491,17 @@ export default function DashboardPage() {
             </span>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-center text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[var(--border-strong)] bg-[var(--surface-2)] font-mono text-[10.5px] uppercase text-[var(--muted)]">
-                  <th className="py-3 px-3">{isId ? 'Mesin' : 'Machine'}</th>
-                  <th className="py-3 px-3">{isId ? 'Std Sect' : 'Std Sect'}</th>
-                  <th className="py-3 px-3">{isId ? 'SCS-0361 (Lama)' : 'SCS-0361 (Old)'}</th>
-                  <th className="py-3 px-3">SCS-0239 (4KW)</th>
-                  <th className="py-3 px-3">{isId ? 'SCS-0851 (Baru)' : 'SCS-0851 (New)'}</th>
-                  <th className="py-3 px-3">Diff (Gap)</th>
-                  <th className="py-3 px-3">{isId ? 'Prioritas Risiko' : 'Risk Priority'}</th>
-                  <th className="py-3 px-3">{isId ? 'Catatan' : 'Notes'}</th>
+                  <th className="py-3 px-3 text-center">{isId ? 'Mesin' : 'Machine'}</th>
+                  <th className="py-3 px-3 text-center">Std Sect</th>
+                  <th className="py-3 px-3 text-center">{isId ? 'SCS-0361 (Lama)' : 'SCS-0361 (Old)'}</th>
+                  <th className="py-3 px-3 text-center">SCS-0239 (4KW)</th>
+                  <th className="py-3 px-3 text-center">{isId ? 'SCS-0851 (Baru)' : 'SCS-0851 (New)'}</th>
+                  <th className="py-3 px-3 text-center">Diff (Gap)</th>
+                  <th className="py-3 px-3 text-center">{isId ? 'Prioritas Risiko' : 'Risk Priority'}</th>
+                  <th className="py-3 px-3 text-center">{isId ? 'Catatan' : 'Notes'}</th>
                 </tr>
               </thead>
               <tbody>
